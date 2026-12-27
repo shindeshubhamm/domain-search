@@ -9,7 +9,7 @@ export async function loadChecked(path = RESULTS_FILE) {
   // Only final answers are skipped; errors and failures get checked again.
   // Older files say "unregistered" where newer ones say "no_record".
   const final = ["taken", "no_record", "unregistered"];
-  return new Set(rows.filter(([, status]) => final.includes(status ?? "")).map(([domain]) => domain!));
+  return new Set(rows.flatMap(([domain, status]) => (domain && final.includes(status ?? "") ? [domain] : [])));
 }
 
 export function saveResult(domain: string, status: string, path = RESULTS_FILE) {

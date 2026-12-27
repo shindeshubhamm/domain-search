@@ -39,17 +39,19 @@ you see `HTTP 429` warnings.
 ```bash
 bun test
 bun run typecheck
+bun run lint                 # Biome: formatting, imports and lint rules
+bun run format               # apply the safe fixes
 ```
 
-| Path | Contents |
-| --- | --- |
-| `search.ts` | entry point |
-| `src/cli.ts` | runs a scan |
-| `src/options.ts` | flags and help text |
-| `src/patterns.ts` | name patterns and word lists |
-| `src/scan.ts` | which names to check and what to print |
-| `src/rdap.ts` | registry servers, lookups and retries |
-| `src/results.ts` | `results.csv` |
-| `src/tlds.ts` | the `--list-tlds` table |
+| Path              | Contents                               |
+| ----------------- | -------------------------------------- |
+| `search.ts`       | entry point                            |
+| `src/cli.ts`      | runs a scan                            |
+| `src/options.ts`  | flags and help text                    |
+| `src/patterns.ts` | name patterns and word lists           |
+| `src/scan.ts`     | which names to check and what to print |
+| `src/rdap.ts`     | registry servers, lookups and retries  |
+| `src/results.ts`  | `results.csv`                          |
+| `src/tlds.ts`     | the `--list-tlds` table                |
 
 To add an RDAP server that IANA's list leaves out, edit `EXTRA_SERVERS` in `src/rdap.ts`.

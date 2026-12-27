@@ -12,7 +12,7 @@ export async function loadRdapServers() {
   const res = await fetch(BOOTSTRAP_URL);
   if (!res.ok) throw new Error(`IANA bootstrap failed (${res.status})`);
   const { services } = (await res.json()) as { services: [string[], string[]][] };
-  const listed = services.flatMap(([zones, urls]) => zones.map((z): [string, string] => [z, urls[0]!]));
+  const listed = services.flatMap(([zones, [url]]) => (url ? zones.map((z): [string, string] => [z, url]) : []));
   // IANA comes last so that it wins if it starts listing one of the extras.
   return new Map([...EXTRA_SERVERS, ...listed]);
 }

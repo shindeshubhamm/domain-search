@@ -28,7 +28,7 @@ export async function printSupportedTlds() {
     }
     if (!line) continue;
     lines.push(line);
-    lines.forEach((l, i) => console.log(`| ${i ? " " : letter} | ${l.padEnd(width)} |`));
+    for (const [i, l] of lines.entries()) console.log(`| ${i ? " " : letter} | ${l.padEnd(width)} |`);
     console.log(border);
   }
 }
