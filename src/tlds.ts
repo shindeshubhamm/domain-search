@@ -3,13 +3,7 @@ import { loadRdapServers } from './rdap';
 
 // One table row per first letter, wrapped to the terminal width.
 export const printSupportedTlds = async () => {
-  let all: string[];
-  try {
-    all = [...(await loadRdapServers()).keys()].sort();
-  } catch (err) {
-    console.error(`Could not load the supported TLD list: ${(err as Error).message}`);
-    process.exit(1);
-  }
+  const all = [...(await loadRdapServers()).keys()].sort();
   // Internationalized TLDs (xn--...) work too, but are unreadable in a table.
   const tlds = all.filter((t) => !t.startsWith('xn--'));
   const width = Math.max(40, (process.stdout.columns || 80) - 8);

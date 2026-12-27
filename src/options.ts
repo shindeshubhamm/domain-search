@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 
+import { UsageError } from './errors';
 import { DICTIONARY, PATTERNS } from './patterns';
 import { RESULTS_FILE } from './results';
 
@@ -49,7 +50,7 @@ TLDs without RDAP are skipped. TLDs on different RDAP servers run in parallel.`;
 
 const positiveInt = (flag: string, value: string) => {
   const n = Number(value);
-  if (!Number.isInteger(n) || n < 1) throw new Error(`--${flag} must be a positive integer`);
+  if (!Number.isInteger(n) || n < 1) throw new UsageError(`--${flag} must be a positive integer`);
   return n;
 };
 
@@ -74,10 +75,17 @@ export const readFlags = (argv: string[]) => {
 // Checks the flags of a scan and fills in the defaults.
 export const scanOptions = (values: ReturnType<typeof readFlags>) => {
   const pattern = PATTERNS[values.pattern];
-  if (!pattern) throw new Error(`--pattern must be one of: ${Object.keys(PATTERNS).join(', ')}`);
-  if (values.length && !pattern.sized)
-    throw new Error(`--length does not apply to --pattern ${values.pattern}`);
-  if (values.words && values.pattern !== 'words') throw new Error('--words needs --pattern words');
+  if (!pattern)
+    throw new UsageError(`--pattern must be one of: ${Object.keys(PATTERNS).join(', ')}`);
+  if (values.length && !pattern.sized) {
+    const sized = Object.keys(PATTERNS).filter((name) => PATTERNS[name]?.sized);
+    throw new UsageError(
+      `--length does not apply to --pattern ${values.pattern}, which has a fixed shape. ` +
+        `Remove --length, or use one of these patterns: ${sized.join(', ')}`,
+    );
+  }
+  if (values.words && values.pattern !== 'words')
+    throw new UsageError('--words needs --pattern words');
 
   const length = positiveInt('length', values.length ?? '2');
   return {

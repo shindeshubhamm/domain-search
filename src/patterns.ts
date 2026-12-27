@@ -1,3 +1,4 @@
+import { UsageError } from './errors';
 export const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
 export const DICTIONARY = '/usr/share/dict/words';
 const VOWELS = 'aeiou';
@@ -40,7 +41,7 @@ export const repeats = () => {
 
 export const loadWords = async (path: string, wordLength?: number) => {
   const file = Bun.file(path);
-  if (!(await file.exists())) throw new Error(`word list not found: ${path}`);
+  if (!(await file.exists())) throw new UsageError(`word list not found: ${path}`);
   let words = (await file.text()).split('\n').map((w) => w.trim());
   // Capitalized entries in the system dictionary are proper nouns, so leave them out.
   if (path !== DICTIONARY) words = words.map((w) => w.toLowerCase());

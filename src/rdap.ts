@@ -1,3 +1,5 @@
+import { CliError } from './errors';
+
 const BOOTSTRAP_URL = 'https://data.iana.org/rdap/dns.json';
 const MAX_ATTEMPTS = 5;
 // Working RDAP servers that IANA's list leaves out.
@@ -9,8 +11,12 @@ const EXTRA_SERVERS: [tld: string, base: string][] = [
 
 // IANA publishes which RDAP server is responsible for each TLD.
 export const loadRdapServers = async () => {
-  const res = await fetch(BOOTSTRAP_URL);
-  if (!res.ok) throw new Error(`IANA bootstrap failed (${res.status})`);
+  const res = await fetch(BOOTSTRAP_URL, { signal: AbortSignal.timeout(10_000) }).catch(
+    (error: Error) => {
+      throw new CliError(`could not reach IANA for the list of RDAP servers: ${error.message}`);
+    },
+  );
+  if (!res.ok) throw new CliError(`IANA returned HTTP ${res.status} for the list of RDAP servers`);
   const { services } = (await res.json()) as { services: [string[], string[]][] };
   const listed = services.flatMap(([zones, [url]]) =>
     url ? zones.map((z): [string, string] => [z, url]) : [],

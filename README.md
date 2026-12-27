@@ -54,6 +54,7 @@ bun run format               # format only
 | `src/rdap.ts`     | registry servers, lookups and retries  |
 | `src/results.ts`  | `results.csv`                          |
 | `src/tlds.ts`     | the `--list-tlds` table                |
+| `src/errors.ts`   | how errors are shown                   |
 
 To add an RDAP server that IANA's list leaves out, edit `EXTRA_SERVERS` in `src/rdap.ts`.
 
