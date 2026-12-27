@@ -14,8 +14,8 @@ export function* candidates(
   }
 }
 
-export function describe(name: string, domain: string, status: string) {
-  if (status === "taken") return undefined;
-  if (status !== "no_record") return `${domain} -> ${status}`;
-  return `${domain} -> no record${name.length <= 2 ? " (may be reserved)" : ""}`;
-}
+export const describe = (name: string, domain: string, status: string) => {
+  if (status === 'taken') return undefined;
+  if (status !== 'no_record') return `${domain} -> ${status}`;
+  return `${domain} -> no record${name.length <= 2 ? ' (may be reserved)' : ''}`;
+};

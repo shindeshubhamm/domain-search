@@ -1,14 +1,15 @@
-import { HELP, readFlags, scanOptions } from "./options";
-import { loadWords } from "./patterns";
-import { checkDomain, groupByServer, loadRdapServers, type Target } from "./rdap";
-import { loadChecked, RESULTS_FILE, saveResult } from "./results";
-import { candidates, describe } from "./scan";
-import { printSupportedTlds } from "./tlds";
+import { HELP, readFlags, scanOptions } from './options';
+import { loadWords } from './patterns';
+import type { Target } from './rdap';
+import { checkDomain, groupByServer, loadRdapServers } from './rdap';
+import { loadChecked, RESULTS_FILE, saveResult } from './results';
+import { candidates, describe } from './scan';
+import { printSupportedTlds } from './tlds';
 
-export async function main(argv: string[]) {
+export const main = async (argv: string[]) => {
   const flags = readFlags(argv);
   if (flags.help) return console.log(HELP);
-  if (flags["list-tlds"]) return printSupportedTlds();
+  if (flags['list-tlds']) return printSupportedTlds();
 
   const options = scanOptions(flags);
   const { pattern, length, delayMs, save, tlds } = options;
@@ -19,7 +20,7 @@ export async function main(argv: string[]) {
   for (const tld of unknown) console.warn(`.${tld}: no known RDAP server, skipping`);
 
   let count = 0;
-  async function scanTld([tld, base]: Target) {
+  const scanTld = async ([tld, base]: Target) => {
     const names = pattern.names({ length, words });
     for (const { name, domain } of candidates(names, tld, { ...options, checked })) {
       const status = await checkDomain(base, domain);
@@ -29,7 +30,7 @@ export async function main(argv: string[]) {
       if (message) console.log(message);
       await Bun.sleep(delayMs);
     }
-  }
+  };
 
   await Promise.all(
     groups.map(async (group) => {
@@ -37,5 +38,5 @@ export async function main(argv: string[]) {
     }),
   );
 
-  console.log(`Done. Checked ${count} domains${save ? `, results in ${RESULTS_FILE}` : ""}`);
-}
+  console.log(`Done. Checked ${count} domains${save ? `, results in ${RESULTS_FILE}` : ''}`);
+};

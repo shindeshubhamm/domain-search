@@ -39,8 +39,9 @@ you see `HTTP 429` warnings.
 ```bash
 bun test
 bun run typecheck
-bun run lint                 # Biome: formatting, imports and lint rules
-bun run format               # apply the safe fixes
+bun run check                # Biome: format, sort imports and lint, applying safe fixes
+bun run lint                 # lint only
+bun run format               # format only
 ```
 
 | Path              | Contents                               |
@@ -55,3 +56,5 @@ bun run format               # apply the safe fixes
 | `src/tlds.ts`     | the `--list-tlds` table                |
 
 To add an RDAP server that IANA's list leaves out, edit `EXTRA_SERVERS` in `src/rdap.ts`.
+
+Code conventions are in [AGENTS.md](AGENTS.md).

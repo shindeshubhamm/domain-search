@@ -1,6 +1,7 @@
-import { parseArgs } from "node:util";
-import { DICTIONARY, PATTERNS } from "./patterns";
-import { RESULTS_FILE } from "./results";
+import { parseArgs } from 'node:util';
+
+import { DICTIONARY, PATTERNS } from './patterns';
+import { RESULTS_FILE } from './results';
 
 export const HELP = `Find short domains with no registration record, using RDAP.
 
@@ -46,48 +47,51 @@ names already answered. "no record" does not mean you can buy it: the name may b
 reserved (common for two letters) or premium, so confirm with a registrar.
 TLDs without RDAP are skipped. TLDs on different RDAP servers run in parallel.`;
 
-function positiveInt(flag: string, value: string) {
+const positiveInt = (flag: string, value: string) => {
   const n = Number(value);
   if (!Number.isInteger(n) || n < 1) throw new Error(`--${flag} must be a positive integer`);
   return n;
-}
+};
 
-export function readFlags(argv: string[]) {
+export const readFlags = (argv: string[]) => {
   return parseArgs({
     args: argv,
     options: {
-      words: { type: "string" },
-      from: { type: "string" },
-      length: { type: "string" },
-      pattern: { type: "string", default: "all" },
-      tlds: { type: "string", default: "com" },
-      delay: { type: "string", default: "400" },
-      limit: { type: "string" },
-      "no-save": { type: "boolean" },
-      "list-tlds": { type: "boolean" },
-      help: { type: "boolean", short: "h" },
+      words: { type: 'string' },
+      from: { type: 'string' },
+      length: { type: 'string' },
+      pattern: { type: 'string', default: 'all' },
+      tlds: { type: 'string', default: 'com' },
+      delay: { type: 'string', default: '400' },
+      limit: { type: 'string' },
+      'no-save': { type: 'boolean' },
+      'list-tlds': { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
     },
   }).values;
-}
+};
 
 // Checks the flags of a scan and fills in the defaults.
-export function scanOptions(values: ReturnType<typeof readFlags>) {
+export const scanOptions = (values: ReturnType<typeof readFlags>) => {
   const pattern = PATTERNS[values.pattern];
-  if (!pattern) throw new Error(`--pattern must be one of: ${Object.keys(PATTERNS).join(", ")}`);
-  if (values.length && !pattern.sized) throw new Error(`--length does not apply to --pattern ${values.pattern}`);
-  if (values.words && values.pattern !== "words") throw new Error("--words needs --pattern words");
+  if (!pattern) throw new Error(`--pattern must be one of: ${Object.keys(PATTERNS).join(', ')}`);
+  if (values.length && !pattern.sized)
+    throw new Error(`--length does not apply to --pattern ${values.pattern}`);
+  if (values.words && values.pattern !== 'words') throw new Error('--words needs --pattern words');
 
-  const length = positiveInt("length", values.length ?? "2");
+  const length = positiveInt('length', values.length ?? '2');
   return {
     pattern,
     length,
     // The system dictionary is huge, so it defaults to four letters; your own list is used whole.
-    wordList: values.pattern === "words" ? (values.words ?? DICTIONARY) : undefined,
+    wordList: values.pattern === 'words' ? (values.words ?? DICTIONARY) : undefined,
     wordLength: values.length ? length : values.words ? undefined : 4,
-    delayMs: positiveInt("delay", values.delay),
-    limit: values.limit ? positiveInt("limit", values.limit) : Infinity,
-    save: !values["no-save"],
-    from: values.from?.toLowerCase() ?? "",
-    tlds: [...new Set(values.tlds.split(",").map((t) => t.trim().replace(/^\./, "").toLowerCase()))],
+    delayMs: positiveInt('delay', values.delay),
+    limit: values.limit ? positiveInt('limit', values.limit) : Infinity,
+    save: !values['no-save'],
+    from: values.from?.toLowerCase() ?? '',
+    tlds: [
+      ...new Set(values.tlds.split(',').map((t) => t.trim().replace(/^\./, '').toLowerCase())),
+    ],
   };
-}
+};
