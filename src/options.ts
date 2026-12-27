@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 
 import { UsageError } from './errors';
-import { DICTIONARY, PATTERNS } from './patterns';
+import { DICTIONARY, findPattern, PATTERNS } from './patterns';
 import { RESULTS_FILE } from './results';
 
 export const HELP = `Find short domains with no registration record, using RDAP.
@@ -26,18 +26,22 @@ Patterns:
   home   only home-row keys (asdfghjkl)
   left   only left-hand keys (qwertasdfgzxcv)
   right  only right-hand keys (yuiophjklnm)
-  cvc    consonant-vowel-consonant, like kox or zop (2,205 names)
   hex    0x plus 1-2 letters, like 0xsh (702 names)
   dev    2 letters plus x, 0 or d, like shx or std (2,028 names)
   words  dictionary words, like lamp or fern (from ${DICTIONARY})
   repeat four letters that repeat, like zozo, lool or kkoo (1,976 names)
-  cvcv   consonant-vowel twice, like kova or zumi (11,025 names)
+
+  Or spell a shape with c (consonant, including y) and v (vowel):
+  cvc    like kox or zop (2,205 names)
+  cvcv   like kova or zumi (11,025 names)
+  ccvc   like blip or snap (46,305 names)
 
 Examples:
   bun search.ts                          all two-letter .com names
   bun search.ts --tlds xyz,in,app,dev    several TLDs
   bun search.ts --length 3 --limit 500   500 three-letter names
   bun search.ts --pattern cvc            pronounceable three-letter names
+  bun search.ts --pattern ccvc           your own consonant/vowel shape
   bun search.ts --length 4 --from mmmm   start halfway through four letters
   bun search.ts --pattern words          four-letter dictionary words
   bun search.ts --pattern words --words mine.txt --tlds xyz,in
@@ -74,9 +78,11 @@ export const readFlags = (argv: string[]) => {
 
 // Checks the flags of a scan and fills in the defaults.
 export const scanOptions = (values: ReturnType<typeof readFlags>) => {
-  const pattern = PATTERNS[values.pattern];
+  const pattern = findPattern(values.pattern);
   if (!pattern)
-    throw new UsageError(`--pattern must be one of: ${Object.keys(PATTERNS).join(', ')}`);
+    throw new UsageError(
+      `--pattern must be one of: ${Object.keys(PATTERNS).join(', ')}, or a mix of c and v like ccvc`,
+    );
   if (values.length && !pattern.sized) {
     const sized = Object.keys(PATTERNS).filter((name) => PATTERNS[name]?.sized);
     throw new UsageError(

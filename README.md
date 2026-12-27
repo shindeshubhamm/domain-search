@@ -12,6 +12,7 @@ bun search.ts --help         # every option and pattern
 ```bash
 bun search.ts --tlds xyz,in --length 3 --limit 500
 bun search.ts --pattern cvc --tlds xyz
+bun search.ts --pattern ccvc --tlds xyz   # any mix of c (consonant) and v (vowel)
 bun search.ts --pattern words --from post --tlds xyz
 bun search.ts --pattern words --words mine.txt --tlds xyz
 bun search.ts --list-tlds

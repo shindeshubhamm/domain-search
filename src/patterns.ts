@@ -15,17 +15,15 @@ export function* combos(len: number, letters = ALPHABET): Generator<string> {
   }
 }
 
-export function* cvc() {
-  for (const first of CONSONANTS) {
-    for (const vowel of VOWELS) {
-      for (const last of CONSONANTS) yield first + vowel + last;
-    }
+// A custom shape such as cvc or ccvc: c is any consonant, v is any vowel.
+export function* shaped(shape: string): Generator<string> {
+  if (!shape) {
+    yield '';
+    return;
   }
-}
-
-export function* cvcv() {
-  for (const start of cvc()) {
-    for (const vowel of VOWELS) yield start + vowel;
+  const letters = shape.endsWith('v') ? VOWELS : CONSONANTS;
+  for (const prefix of shaped(shape.slice(0, -1))) {
+    for (const c of letters) yield prefix + c;
   }
 }
 
@@ -64,18 +62,22 @@ export function* dev() {
 // Patterns marked sized follow --length; the others have a fixed shape.
 type Shape = { length: number; words: string[] };
 
-export const PATTERNS: Record<
-  string,
-  { sized?: boolean; names: (shape: Shape) => Iterable<string> }
-> = {
+type Pattern = { sized?: boolean; names: (shape: Shape) => Iterable<string> };
+
+export const PATTERNS: Record<string, Pattern> = {
   all: { sized: true, names: ({ length }) => combos(length) },
   home: { sized: true, names: ({ length }) => combos(length, 'asdfghjkl') },
   left: { sized: true, names: ({ length }) => combos(length, 'qwertasdfgzxcv') },
   right: { sized: true, names: ({ length }) => combos(length, 'yuiophjklnm') },
-  cvc: { names: cvc },
   hex: { names: hex },
   dev: { names: dev },
   words: { sized: true, names: ({ words }) => words },
   repeat: { names: repeats },
-  cvcv: { names: cvcv },
+};
+
+// A named pattern, or any mix of c and v up to the longest possible domain label.
+export const findPattern = (name: string): Pattern | undefined => {
+  if (Object.hasOwn(PATTERNS, name)) return PATTERNS[name];
+  if (/^[cv]{1,63}$/.test(name)) return { names: () => shaped(name) };
+  return undefined;
 };
