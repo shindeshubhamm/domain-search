@@ -1,0 +1,63 @@
+const BOOTSTRAP_URL = "https://data.iana.org/rdap/dns.json";
+const MAX_ATTEMPTS = 5;
+// Working RDAP servers that IANA's list leaves out.
+const EXTRA_SERVERS: [tld: string, base: string][] = [
+  ["de", "https://rdap.denic.de/"],
+  ["io", "https://rdap.identitydigital.services/rdap/"],
+  ["me", "https://rdap.identitydigital.services/rdap/"],
+];
+
+// IANA publishes which RDAP server is responsible for each TLD.
+export async function loadRdapServers() {
+  const res = await fetch(BOOTSTRAP_URL);
+  if (!res.ok) throw new Error(`IANA bootstrap failed (${res.status})`);
+  const { services } = (await res.json()) as { services: [string[], string[]][] };
+  const listed = services.flatMap(([zones, urls]) => zones.map((z): [string, string] => [z, urls[0]!]));
+  // IANA comes last so that it wins if it starts listing one of the extras.
+  return new Map([...EXTRA_SERVERS, ...listed]);
+}
+
+type Deps = {
+  fetch?: (url: URL, init: RequestInit) => Promise<Response>;
+  sleep?: (ms: number) => Promise<unknown>;
+};
+
+export async function checkDomain(base: string, domain: string, deps: Deps = {}) {
+  const { fetch: request = fetch, sleep = Bun.sleep } = deps;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    let wait = 2 ** attempt * 1000;
+    try {
+      const res = await request(new URL(`domain/${domain}`, base), {
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.status === 404) return "no_record";
+      if (res.status === 200) return "taken";
+      if (res.status !== 429 && res.status < 500) return `error_${res.status}`;
+      const retryAfter = Number(res.headers.get("retry-after"));
+      if (retryAfter > 0) wait = retryAfter * 1000;
+      console.warn(`${domain}: HTTP ${res.status}, retrying in ${wait / 1000}s`);
+    } catch (err) {
+      console.warn(`${domain}: ${(err as Error).message}, retrying in ${wait / 1000}s`);
+    }
+    if (attempt < MAX_ATTEMPTS) await sleep(wait);
+  }
+  return "failed";
+}
+
+export type Target = [tld: string, base: string];
+
+// Rate limits belong to the server, so TLDs sharing one must be scanned one at a time.
+export function groupByServer(tlds: string[], servers: Map<string, string>) {
+  const groups = new Map<string, Target[]>();
+  const unknown: string[] = [];
+  for (const tld of tlds) {
+    const base = servers.get(tld);
+    if (!base) {
+      unknown.push(tld);
+      continue;
+    }
+    const { host } = new URL(base);
+    groups.set(host, [...(groups.get(host) ?? []), [tld, base]]);
+  }
+  return { groups: [...groups.values()], unknown };
+}

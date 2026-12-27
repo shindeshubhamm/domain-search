@@ -1,0 +1,16 @@
+{
+  "name": "domainsearch",
+  "version": "0.1.0",
+  "description": "Find short domains with no registration record, using RDAP",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "search": "bun search.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}
