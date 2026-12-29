@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 // Entry point. Run `bun search.ts --help` for the options.
 import { main } from './src/cli';
 import { formatError } from './src/errors';

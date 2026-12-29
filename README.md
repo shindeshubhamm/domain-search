@@ -7,6 +7,14 @@ bun install                  # only needed for type checking
 bun search.ts --help         # every option and pattern
 ```
 
+## Run without installing
+
+With [Bun](https://bun.sh) installed:
+
+```bash
+bunx github:shindeshubhamm/domain-search --help
+```
+
 ## Examples
 
 ```bash

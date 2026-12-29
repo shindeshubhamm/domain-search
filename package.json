@@ -4,6 +4,9 @@
   "description": "Find short domains with no registration record, using RDAP",
   "private": true,
   "type": "module",
+  "bin": {
+    "domainsearch": "search.ts"
+  },
   "scripts": {
     "search": "bun search.ts",
     "test": "bun test",
